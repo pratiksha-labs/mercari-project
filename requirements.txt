@@ -1,0 +1,127 @@
+# Mercari US Data Pipeline Dependencies
+# Updated: November 2025
+# 
+# This file contains all Python dependencies for the Mercari data pipeline.
+# Each package includes version constraints to ensure compatibility.
+
+# Core Apache Spark and Delta Lake dependencies
+# Using specific versions for production stability
+pyspark==3.4.1
+delta-spark==2.4.0
+
+# Configuration and environment management
+PyYAML==6.0.1              # YAML parsing for configuration files
+python-dotenv==1.0.0       # Environment variable management
+
+# Data validation and quality assurance
+great-expectations==0.17.23    # Data quality framework
+pandas==2.0.3                # Data manipulation and analysis
+numpy==1.24.3                # Numerical computing foundation
+
+# Database connectivity and drivers
+pymysql==1.1.0              # MySQL/MariaDB connector
+pyodbc==4.0.39              # SQL Server connector (requires ODBC driver)
+sqlalchemy==2.0.23          # SQL toolkit and ORM
+alembic==1.12.1             # Database migration tool
+
+# Cloud services integration
+boto3==1.28.85             # AWS SDK for Python
+botocore==1.31.85          # Core functionality for boto3
+awscli==1.29.85            # AWS command line interface
+
+# Monitoring, logging, and observability
+structlog==23.1.0          # Structured logging
+prometheus-client==0.17.1  # Metrics collection
+psutil==5.9.6              # System and process monitoring
+
+# Data serialization and formatting
+orjson==3.9.10             # Fast JSON serialization
+xmltodict==0.13.0          # XML to dictionary conversion
+
+# HTTP requests and API integration
+requests==2.31.0           # HTTP library
+httpx==0.25.2              # Async HTTP client
+urllib3==2.0.7             # HTTP client library
+
+# Development and testing dependencies
+pytest==7.4.2              # Testing framework
+pytest-cov==4.1.0          # Coverage plugin for pytest
+pytest-mock==3.11.1        # Mocking utilities
+pytest-asyncio==0.21.1     # Async testing support
+
+# Code quality and formatting
+black==23.7.0              # Code formatter
+flake8==6.0.0              # Linting tool
+isort==5.12.0              # Import sorting
+mypy==1.5.1                # Static type checking
+
+# Security and encryption
+cryptography==41.0.7       # Cryptographic recipes
+python-jose==3.3.0         # JWT token handling
+passlib==1.7.4             # Password hashing utilities
+
+# Date and time handling
+python-dateutil==2.8.2     # Date/time utilities
+pytz==2023.3               # Timezone support
+arrow==1.3.0               # Better date/time handling
+
+# Email and notification services
+email-validator==2.1.0     # Email validation
+sendgrid==6.10.0           # Email sending service
+slack-sdk==3.21.3          # Slack integration
+
+# Data processing utilities
+openpyxl==3.1.2            # Excel file handling
+xlsxwriter==3.1.9          # Excel writing
+tabulate==0.9.0            # Pretty table formatting
+
+# Caching and performance
+redis==5.0.1               # Redis client for caching
+cachetools==5.3.1          # In-memory caching
+
+# API documentation and generation
+sphinx==7.1.2              # Documentation generator
+sphinx-rtd-theme==1.3.0    # Read the Docs theme
+swagger-ui-bundle==0.0.9   # API documentation UI
+
+# Environment and deployment
+click==8.1.7               # Command line interface creation
+python-slugify==8.0.1      # URL slug generation
+pydantic==2.5.0            # Data validation using type hints
+
+# Machine learning and analytics (for future ML pipeline features)
+scikit-learn==1.3.0        # Machine learning library
+matplotlib==3.7.2          # Plotting library
+seaborn==0.12.2            # Statistical data visualization
+
+# Additional utilities
+tqdm==4.66.1               # Progress bars
+colorama==0.4.6            # Cross-platform colored terminal text
+humanize==4.8.0            # Human-readable formatting
+python-magic==0.4.27       # File type detection
+
+# Development dependencies (optional for production)
+# Uncomment if needed for development environment
+# jupyter==1.0.0           # Interactive development environment
+# ipython==8.17.2          # Enhanced Python interpreter
+# debugpy==1.7.0           # Debug adapter for VS Code
+
+# Security scanning tools (for development)
+safety==2.3.5              # Dependency vulnerability scanner
+bandit==1.7.5              # Security linting
+
+# Performance profiling (for optimization)
+memory-profiler==0.61.0    # Memory usage profiling
+line-profiler==4.1.1       # Line-by-line profiling
+
+# Configuration validation
+jsonschema==4.19.2         # JSON schema validation
+cerberus==1.3.4            # Schema validation for dictionaries
+
+# Time series and analytics
+pandas-ta==0.3.14b0        # Technical Analysis extension for pandas
+plotly==5.17.0             # Interactive plotting library
+
+# File handling and compression
+unidecode==1.3.7           # ASCII transliterations of Unicode text
+chardet==5.2.0             # Universal character encoding detector

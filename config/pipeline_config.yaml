@@ -1,0 +1,302 @@
+
+environment: "production"
+
+
+s3:
+
+  bronze_bucket: "s3://mercari-us-datalake-prod/bronze"
+  
+
+  silver_bucket: "s3://mercari-us-datalake-prod/silver"
+  
+ 
+  gold_bucket: "s3://mercari-us-datalake-prod/gold"
+  
+  
+  raw_logs_bucket: "s3://mercari-us-raw-logs-prod"
+  
+
+  checkpoint_location: "s3://mercari-us-datalake-prod/checkpoints"
+  
+
+  temp_bucket: "s3://mercari-us-temp-prod"
+
+
+
+databases:
+
+  source_rds:
+    host: "mercari-us-primary.cluster-xyz.us-east-1.rds.amazonaws.com"
+    port: 3306
+    database: "mercari_us_production"
+    user: "databricks_user"
+    password_secret: "rds-production-password"  
+    
+
+  sql_server_dw:
+    host: "mercari-us-dw-prod.database.windows.net"
+    port: 1433
+    database: "MercariDW_Production"
+    user: "mercari_dw_user"
+    password_secret: "sqlserver-production-password"  
+    connection_pool_size: 10
+    connection_timeout: 30
+
+
+databricks:
+  cluster_id: "1234-567890-abc123def"
+  workspace_url: "https://dbc-12345678-9abc.us-east-1.databricks.com"
+  
+
+  job_settings:
+    max_concurrent_runs: 3
+    timeout_seconds: 7200  
+    max_retries: 2
+    
+ 
+  libraries:
+    - "com.microsoft.sqlserver:mssql-jdbc:12.2.0.jre11"
+    - "mysql:mysql-connector-java:8.0.33"
+
+
+scheduling:
+
+  bronze_ingestion:
+    frequency: "daily"      
+    time: "02:00"           
+    timezone: "UTC"
+    schedule_type: "cron"
+    
+  
+  silver_processing:
+    frequency: "daily"
+    time: "04:00"         
+    timezone: "UTC"
+    depends_on: ["bronze_ingestion"]
+    dependency_timeout: 90   
+    
+ 
+  gold_processing:
+    frequency: "daily"
+    time: "06:00"           
+    timezone: "UTC"
+    depends_on: ["silver_processing"]
+    dependency_timeout: 120  
+
+
+data_quality:
+  users:
+  
+    required_fields: 
+      - "user_id"
+      - "email"
+      - "created_at"
+    
+
+    unique_fields: 
+      - "user_id"
+      - "email"
+   
+    additional_checks:
+      - "email format validation"
+      - "phone number format validation"
+      - "state code validation"
+
+  orders:
+    required_fields: 
+      - "order_id"
+      - "user_id"
+      - "order_amount"
+      - "created_at"
+    
+    unique_fields: 
+      - "order_id"
+    
+  
+    business_rules:
+      - "order_amount >= 0"                           
+      - "created_at <= current_date()"               
+      - "status IN ('pending', 'confirmed', 'shipped', 'delivered', 'cancelled')"
+    
+
+    numeric_ranges:
+      order_amount:
+        min: 0
+        max: 10000  
+      shipping_cost:
+        min: 0
+        max: 100    
+
+  payments:
+    required_fields: 
+      - "payment_id"
+      - "order_id"
+      - "payment_amount"
+      - "created_at"
+    
+    unique_fields: 
+      - "payment_id"
+    
+    business_rules:
+      - "payment_amount > 0"                        
+      - "payment_date >= created_at"               
+      - "status IN ('pending', 'completed', 'failed', 'refunded')"
+
+
+  thresholds:
+    null_percentage_alert: 5   
+    duplicate_percentage_alert: 1 
+    business_rule_violation_alert: 0.5 
+
+
+monitoring:
+
+  slack_webhook: 
+  email_alerts: 
+    - "data-engineering@mercari.com"
+    - "analytics-team@mercari.com"
+    - "engineering-managers@mercari.com"
+  
+
+  thresholds:
+
+    data_freshness_hours: 25          
+    pipeline_duration_minutes: 120 
+    
+   
+    row_count_variance_percent: 20    
+    quality_score_threshold: 95       
+    
+ 
+    cluster_utilization_percent: 80   
+    storage_utilization_percent: 85   
+
+
+  integrations:
+    pagerduty_integration_key: "your-pagerduty-integration-key"
+    datadog_api_key: "your-datadog-api-key"
+    newrelic_license_key: "your-newrelic-license-key"
+
+
+business_metrics:
+
+  gmv_calculation:
+    include_shipping: true           
+    include_tax: true                
+    exclude_cancelled_orders: true   
+    include_returns: false           
+  
+ 
+  user_segments:
+
+    high_engagement_threshold: 80     
+    medium_engagement_threshold: 50   
+    low_engagement_threshold: 20      
+    
+
+  reporting_categories:
+    - "Electronics & Gadgets"
+    - "Fashion & Apparel" 
+    - "Home & Garden"
+    - "Sports & Outdoors"
+    - "Books & Media"
+    - "Toys & Games"
+    - "Beauty & Personal Care"
+    - "Automotive Parts"
+    - "Health & Wellness"
+    - "Other Categories"
+
+
+  performance_benchmarks:
+    target_processing_time_minutes: 90     
+    target_data_freshness_hours: 24       
+    target_quality_score_percent: 98      
+
+
+backup:
+
+  retention_days: 30                   
+  
+ 
+  config_backup:
+    frequency: "weekly"
+    location: "s3://mercari-backups-prod/config/"
+    
+ 
+  data_backup:
+    frequency: "daily"
+    location: "s3://mercari-backups-prod/bronze/"
+    include_silver: false
+    include_gold: false
+
+
+development:
+
+  local_testing:
+    use_mock_data: true                   
+    mock_data_location: "data/mock/"     
+    
+
+  staging:
+    bronze_bucket: "s3://mercari-us-datalake-staging/bronze"
+    silver_bucket: "s3://mercari-us-datalake-staging/silver"
+    gold_bucket: "s3://mercari-us-datalake-staging/gold"
+    
+
+  development:
+    bronze_bucket: "s3://mercari-us-datalake-dev/bronze"
+    silver_bucket: "s3://mercari-us-datalake-dev/silver"
+    gold_bucket: "s3://mercari-us-datalake-dev/gold"
+    use_local_processing: true            
+
+
+features:
+ s
+  enable_incremental_loading: true       
+  enable_data_quality_checks: true        
+  enable_monitoring: true                
+  enable_performance_optimization: true   
+ 
+  beta_features:
+    enable_ml_predictions: false        
+    enable_realtime_streaming: false     
+    enable_advanced_analytics: false      
+
+logging:
+
+  pipeline_log_level: "INFO"             
+  data_quality_log_level: "INFO"       
+  performance_log_level: "WARN"        
+  
+  
+  log_retention_days: 30
+  log_location: "s3://mercari-logs-prod/pipeline/"
+  
+
+  enable_debug_logging: false            
+  enable_performance_profiling: false   
+  enable_sql_logging: false             
+
+security:
+
+  encryption:
+    at_rest: true                       
+    in_transit: true                   
+    
+
+  access_control:
+    require_mfa: true                   
+    session_timeout_minutes: 60         
+  
+ 
+  data_classification:
+    pii_fields:                        
+      - "email"
+      - "phone"
+      - "address"
+      - "credit_card"
+    
+    sensitive_fields:                    
+      - "order_amount"
+      - "payment_details"
+      - "user_behavior"
